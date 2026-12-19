@@ -19,3 +19,9 @@ streamlit run app.py
 
 Sovellus tukee sekä paikallista käynnistystä että Streamlitin suoraa
 käynnistystä GitHubin raw-osoitteesta.
+
+## Suora käynnistys GitHubista
+
+```powershell
+streamlit run https://raw.githubusercontent.com/tommiLipponen/matematiikka-fysiikka-projekti/main/app.py
+```
