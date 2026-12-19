@@ -6,7 +6,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import pydeck as pdk
 import streamlit as st
 from scipy import signal
 
@@ -278,33 +277,7 @@ st.subheader("GPS-reitti")
 map_points = location[[latitude_column, longitude_column]].rename(
     columns={latitude_column: "lat", longitude_column: "lon"}
 )
-route_path = [
-    [row["lon"], row["lat"]]
-    for row in map_points.to_dict("records")
-]
-route_layer = pdk.Layer(
-    "PathLayer",
-    data=[{"path": route_path}],
-    get_path="path",
-    get_color=[37, 99, 235],
-    get_width=3,
-    width_units="pixels",
-    width_min_pixels=3,
-)
-route_view = pdk.ViewState(
-    latitude=float(map_points["lat"].mean()),
-    longitude=float(map_points["lon"].mean()),
-    zoom=14.5,
-    pitch=0,
-)
-st.pydeck_chart(
-    pdk.Deck(
-        layers=[route_layer],
-        initial_view_state=route_view,
-        map_style="light",
-    ),
-    height=500,
-)
+st.map(map_points, size=1, color="#2563eb")
 
 with st.expander("Fourier-analyysin laskentaikkunat"):
     st.dataframe(fourier_windows, width="stretch", hide_index=True)
