@@ -229,8 +229,9 @@ with st.expander("Analyysin rajaus ja tulosten tulkinta"):
     )
     st.write(
         "Kiihtyvyyden y-komponentti valittiin, koska kävelyrytmi näkyy siinä "
-        f"selkeimmin. Suodatus tehdään {GAIT_LOW_HZ:.1f}–{GAIT_HIGH_HZ:.1f} Hz "
-        "kaistanpäästösuotimella. Fourier-askelmäärä lasketaan 30 sekunnin "
+        f"selkeimmin. Ylipäästösuodatin poistaa alle {GAIT_LOW_HZ:.1f} Hz:n "
+        f"taajuudet ja alipäästösuodatin yli {GAIT_HIGH_HZ:.1f} Hz:n taajuudet. "
+        "Fourier-askelmäärä lasketaan 30 sekunnin "
         "ikkunoissa, jotta kävely- ja juoksuvaiheiden muuttuva rytmi huomioidaan."
     )
     st.write(
