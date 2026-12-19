@@ -179,7 +179,6 @@ def calculate_gps_metrics(
 
 st.set_page_config(
     page_title="Liikkeen analysointi",
-    page_icon=":runner:",
     layout="wide",
 )
 
@@ -278,7 +277,7 @@ st.subheader("GPS-reitti")
 map_points = location[[latitude_column, longitude_column]].rename(
     columns={latitude_column: "lat", longitude_column: "lon"}
 )
-st.map(map_points, size=16, color="#2563eb")
+st.map(map_points, size=3, color="#2563eb")
 
 with st.expander("Fourier-analyysin laskentaikkunat"):
     st.dataframe(fourier_windows, width="stretch", hide_index=True)
