@@ -233,6 +233,14 @@ with st.expander("Analyysin rajaus ja tulosten tulkinta"):
         "kaistanpäästösuotimella. Fourier-askelmäärä lasketaan 30 sekunnin "
         "ikkunoissa, jotta kävely- ja juoksuvaiheiden muuttuva rytmi huomioidaan."
     )
+    st.write(
+        f"Menetelmien askelmäärien ero on "
+        f"{abs(fourier_steps - filtered_steps) / filtered_steps:.1%}. Ero on "
+        "odotettu, koska suodatettu menetelmä laskee yksittäiset havaittavat "
+        "kiihtyvyyshuiput, kun taas Fourier-menetelmä arvioi kokonaismäärän "
+        "hallitsvan askeltaajuuden perusteella. Muuttuva kävely- ja juoksurytmi "
+        "sekä taajuusanalyysin rajallinen resoluutio selittävät tämän eron."
+    )
 
 st.subheader("Suodatettu kiihtyvyys ja havaitut askeleet")
 plot_stride = 4
