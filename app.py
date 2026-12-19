@@ -264,6 +264,50 @@ ax_acc.legend(loc="upper right")
 fig_acc.tight_layout()
 st.pyplot(fig_acc, width="stretch")
 
+st.subheader("Suodatuksen tarkempi näkymä")
+zoom_start_s = 110.0
+zoom_end_s = 130.0
+zoom_mask = (acceleration["Time (s)"] >= zoom_start_s) & (
+    acceleration["Time (s)"] <= zoom_end_s
+)
+zoom_peak_mask = (
+    (acceleration["Time (s)"].iloc[step_peaks] >= zoom_start_s)
+    & (acceleration["Time (s)"].iloc[step_peaks] <= zoom_end_s)
+)
+fig_zoom, ax_zoom = plt.subplots(figsize=(12, 3.5))
+ax_zoom.plot(
+    acceleration.loc[zoom_mask, "Time (s)"],
+    acceleration.loc[zoom_mask, axis],
+    color="0.7",
+    linewidth=0.7,
+    label="Mitattu y-kiihtyvyys",
+)
+ax_zoom.plot(
+    acceleration.loc[zoom_mask, "Time (s)"],
+    filtered_acceleration[zoom_mask.to_numpy()],
+    linewidth=1.2,
+    label="Suodatettu y-kiihtyvyys",
+)
+ax_zoom.scatter(
+    acceleration["Time (s)"].iloc[step_peaks][zoom_peak_mask],
+    filtered_acceleration[step_peaks][zoom_peak_mask.to_numpy()],
+    color="crimson",
+    s=14,
+    label="Havaittu askel",
+)
+ax_zoom.set_xlabel("Aika (s)")
+ax_zoom.set_ylabel("Kiihtyvyys (m/s²)")
+ax_zoom.set_xlim(zoom_start_s, zoom_end_s)
+ax_zoom.grid(alpha=0.3)
+ax_zoom.legend(ncols=3, loc="upper right")
+fig_zoom.tight_layout()
+st.pyplot(fig_zoom, width="stretch")
+st.caption(
+    "Lähikuva 110–130 s välillä näyttää kävelystä nopeampaan liikkeeseen "
+    "siirtymisen, suodatuksen vaikutuksen ja yksittäiset havaittujen askelten "
+    "huiput."
+)
+
 st.subheader("Valitun kiihtyvyyskomponentin tehospektritiheys")
 fig_psd, ax_psd = plt.subplots(figsize=(12, 3.5))
 spectrum_range = frequencies <= 5.0
