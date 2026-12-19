@@ -1,0 +1,19 @@
+# Local reference to the original course repository; not part of this project.
+reference-course/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Editor and operating system
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
