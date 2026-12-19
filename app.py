@@ -274,6 +274,32 @@ ax_psd.axvline(
     linestyle="--",
     label=f"Koko jakson huippu: {dominant_frequency:.2f} Hz",
 )
+gait_range = (frequencies >= GAIT_LOW_HZ) & (frequencies <= GAIT_HIGH_HZ)
+peak_indices, _ = signal.find_peaks(
+    density[gait_range],
+    prominence=np.max(density[gait_range]) * 0.03,
+    distance=10,
+)
+gait_frequencies = frequencies[gait_range]
+gait_densities = density[gait_range]
+main_peaks = sorted(
+    zip(gait_frequencies[peak_indices], gait_densities[peak_indices]),
+    key=lambda peak: peak[1],
+    reverse=True,
+)[:2]
+labels = ("Nopea liike", "Kävely/hitaampi kävely")
+for (frequency, peak_density), label in zip(
+    sorted(main_peaks, key=lambda peak: peak[0], reverse=True), labels
+):
+    ax_psd.annotate(
+        f"{label}\n{frequency:.2f} Hz",
+        xy=(frequency, peak_density),
+        xytext=(0, 14),
+        textcoords="offset points",
+        ha="center",
+        fontsize=9,
+        arrowprops={"arrowstyle": "-", "color": "black", "lw": 0.8},
+    )
 ax_psd.set_xlabel("Taajuus (Hz)")
 ax_psd.set_ylabel("Tehospektritiheys")
 ax_psd.grid(alpha=0.3)
