@@ -278,21 +278,14 @@ st.subheader("GPS-reitti")
 map_points = location[[latitude_column, longitude_column]].rename(
     columns={latitude_column: "lat", longitude_column: "lon"}
 )
-route_segments = [
-    {
-        "start": [start["lon"], start["lat"]],
-        "end": [end["lon"], end["lat"]],
-    }
-    for start, end in zip(
-        map_points.iloc[:-1].to_dict("records"),
-        map_points.iloc[1:].to_dict("records"),
-    )
+route_path = [
+    [row["lon"], row["lat"]]
+    for row in map_points.to_dict("records")
 ]
 route_layer = pdk.Layer(
-    "LineLayer",
-    data=route_segments,
-    get_source_position="start",
-    get_target_position="end",
+    "PathLayer",
+    data=[{"path": route_path}],
+    get_path="path",
     get_color=[37, 99, 235],
     get_width=3,
     width_units="pixels",
