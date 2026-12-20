@@ -19,8 +19,8 @@ LOCATION_URL = (
     "matematiikka-fysiikka-projekti/main/data/location.csv"
 )
 
-ANALYSIS_START_S = 3.0
-ANALYSIS_END_S = 360.0
+ANALYSIS_START_S = 20.0
+ANALYSIS_END_S = 380.0
 GAIT_LOW_HZ = 0.8
 GAIT_HIGH_HZ = 3.5
 PEAK_MIN_DISTANCE_S = 0.25
@@ -223,9 +223,9 @@ metrics[4].metric("Askelpituus", f"{step_length_m:.2f} m")
 with st.expander("Analyysin rajaus ja tulosten tulkinta"):
     st.write(
         f"Yhteinen analyysijakso on {ANALYSIS_START_S:.0f}–"
-        f"{ANALYSIS_END_S:.0f} s. Raja poistaa alkuvaiheen epätarkan GPS-havainnon "
-        "sekä mittauksen alku- ja loppuhetket, joiden aikana liike ei edusta "
-        "varsinaista suoritusosuutta."
+        f"{ANALYSIS_END_S:.0f} s. Raja poistaa mittauksen alkuvaiheen "
+        "GPS-signaalin vakiintumisen sekä loppuvaiheen pysähtymisen, joten kaikki "
+        "kokeen aikaiset kolme liikevaihetta ovat mukana."
     )
     st.write(
         "Kiihtyvyyden y-komponentti valittiin, koska kävelyrytmi näkyy siinä "
@@ -266,8 +266,8 @@ fig_acc.tight_layout()
 st.pyplot(fig_acc, width="stretch")
 
 st.subheader("Suodatuksen tarkempi näkymä")
-zoom_start_s = 110.0
-zoom_end_s = 130.0
+zoom_start_s = 285.0
+zoom_end_s = 325.0
 zoom_mask = (acceleration["Time (s)"] >= zoom_start_s) & (
     acceleration["Time (s)"] <= zoom_end_s
 )
@@ -304,9 +304,9 @@ ax_zoom.legend(ncols=3, loc="upper right")
 fig_zoom.tight_layout()
 st.pyplot(fig_zoom, width="stretch")
 st.caption(
-    "Lähikuva 110–130 s välillä näyttää kävelystä nopeampaan liikkeeseen "
-    "siirtymisen, suodatuksen vaikutuksen ja yksittäiset havaittujen askelten "
-    "huiput."
+    "Lähikuva 285–325 s välillä näyttää nopeasta vaiheesta matkan nopeimpaan "
+    "vaiheeseen siirtymisen, suodatuksen vaikutuksen ja yksittäiset havaittujen "
+    "askelten huiput."
 )
 
 st.subheader("Valitun kiihtyvyyskomponentin tehospektritiheys")
@@ -319,27 +319,20 @@ ax_psd.axvline(
     linestyle="--",
     label=f"Koko jakson huippu: {dominant_frequency:.2f} Hz",
 )
-gait_range = (frequencies >= GAIT_LOW_HZ) & (frequencies <= GAIT_HIGH_HZ)
-peak_indices, _ = signal.find_peaks(
-    density[gait_range],
-    prominence=np.max(density[gait_range]) * 0.03,
-    distance=10,
+phase_ranges = (
+    ("Hidas kävely", 1.4, 1.75, (-22, 28)),
+    ("Nopeampi liike", 1.75, 2.2, (26, 50)),
+    ("Nopein vaihe", 2.4, 2.9, (0, 14)),
 )
-gait_frequencies = frequencies[gait_range]
-gait_densities = density[gait_range]
-main_peaks = sorted(
-    zip(gait_frequencies[peak_indices], gait_densities[peak_indices]),
-    key=lambda peak: peak[1],
-    reverse=True,
-)[:2]
-labels = ("Nopea liike", "Kävely/hitaampi kävely")
-for (frequency, peak_density), label in zip(
-    sorted(main_peaks, key=lambda peak: peak[0], reverse=True), labels
-):
+for label, lower, upper, offset in phase_ranges:
+    phase_range = (frequencies >= lower) & (frequencies <= upper)
+    phase_index = np.argmax(density[phase_range])
+    frequency = frequencies[phase_range][phase_index]
+    peak_density = density[phase_range][phase_index]
     ax_psd.annotate(
         f"{label}\n{frequency:.2f} Hz",
         xy=(frequency, peak_density),
-        xytext=(0, 14),
+        xytext=offset,
         textcoords="offset points",
         ha="center",
         fontsize=9,
